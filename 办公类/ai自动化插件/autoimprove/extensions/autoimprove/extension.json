@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "initialization": "module",
+  "commands": [
+    {
+      "name": "autoimprove",
+      "description": "Prepare and inspect review-only performance work with private Windows/C# evaluator execution when available: /autoimprove [check | resume | refresh | status | diff | cancel]"
+    }
+  ]
+}

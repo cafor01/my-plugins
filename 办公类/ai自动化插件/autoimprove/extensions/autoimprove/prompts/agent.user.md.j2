@@ -1,0 +1,163 @@
+{%- set previous_programs = inspiration.get(InspirationType.PREVIOUS, []) -%}
+{%- set top_programs = inspiration.get(InspirationType.TOP, []) -%}
+{%- set diverse_programs = inspiration.get(InspirationType.DIVERSE, []) -%}
+{%- set featured = config.samplers | selectattr('options.feature_dimensions', 'defined') | list -%}
+{%- set feature_dimensions = featured[0].options.feature_dimensions if featured else [] -%}
+{%- set metrics = program.metrics.to_dict() -%}
+# Optimization Task
+
+## Current Program
+
+The current program{% if program.ref %} (branch `{{program.ref}}`){% endif %} is already
+checked out in your working directory. Read and run its files — the source is not
+reproduced here. You are free to rewrite it as much as needed: small targeted edits or
+a complete from-scratch reimplementation are both fair game, whatever most improves the
+fitness score. Its full evolutionary history lives in the local git repository: use
+`git log` to see the lineage and `git diff` (for example `git diff HEAD~1 HEAD`) to see
+exactly what recent iterations changed and why. Each commit message records the idea and
+a summary for that step.
+
+Fitness: {{program.metrics.score}}
+{% if previous_programs -%}
+{%- if program.metrics.score > previous_programs[-1].metrics.score -%}
+Trend: improved ({{previous_programs[-1].metrics.score}} → {{program.metrics.score}}).
+{%- elif program.metrics.score < previous_programs[-1].metrics.score -%}
+Trend: declined ({{previous_programs[-1].metrics.score}} → {{program.metrics.score}}). The most recent change may have hurt — inspect `git diff HEAD~1 HEAD` before deciding whether to keep or revert it.
+{%- else -%}
+Trend: unchanged at {{program.metrics.score}}. A different approach is likely needed.
+{%- endif -%}
+{%- else -%}
+This is the starting point — focus on a strong first improvement.
+{%- endif %}
+
+Metrics:
+{% for key, val in metrics | items | sort %}
+- {{key}}: {{val}}
+{%- endfor %}
+{% set shown = feature_dimensions | select("in", metrics) | list %}
+{%- if shown %}
+Feature-space position:{% for key in shown | sort %} {{key}}={{metrics[key]}}{% endfor %}. Solutions with similar fitness but a different position are valuable.
+{%- endif %}
+
+{% if program.artifacts -%}
+### Evaluation Diagnostics (Current Program)
+
+Use these to understand what the current program actually did on its last evaluation,
+and focus your changes on the specific issues they reveal.
+{%- for artifact in program.artifacts %}
+
+#### {{artifact.name}}
+
+```
+{{decode(artifact.content)[:20480]}}
+```
+{%- endfor %}
+{%- endif %}
+
+## Ancestral Lineage (Evolutionary History)
+
+{% if previous_programs -%}
+The entries below are the ancestors that led to the current program (oldest first).
+They are commits in your current git history — inspect the real changes with `git log`
+and `git diff`; the summaries here are only a high-level index. Where a branch is shown
+for an ancestor below, it has also been fetched locally as `darwin/related/previous/<id>`,
+so you can run `git diff HEAD darwin/related/previous/<id>` to compare it directly against
+the current program.
+
+{% for p in previous_programs -%}
+### Ancestor {{loop.index}} — generation {{p.generation}}, score {{p.metrics.score}}
+
+- Summary: {{p.metadata.get("summary", "Unknown")}}
+{%- if p.ref %}
+- Compare: `git diff HEAD darwin/related/previous/{{p.id}}`
+{%- endif %}
+- Metrics:{% for key, val in p.metrics.to_dict() | items | sort %} {{key}}={{val}}{% endfor %}
+{%- if p.metadata.get("parent_metrics") %}
+{%- set parent_score = p.metadata["parent_metrics"].get("combined_score", 0) | float %}
+{%- if p.metrics.score > parent_score %}
+- Outcome: improved on its parent — this direction was productive.
+{%- elif p.metrics.score < parent_score %}
+- Outcome: regressed from its parent — this direction did not pay off.
+{%- else %}
+- Outcome: no change from its parent.
+{%- endif %}
+{%- endif %}
+{% endfor -%}
+
+Use this history to avoid re-attempting approaches that already failed. When the score
+has stalled across recent ancestors, that is a strong signal to abandon the current
+line of attack and try a fundamentally different strategy rather than making another
+incremental tweak.
+{%- else %}
+No ancestors yet — this is a seed program.
+{%- endif %}
+
+## Reference Programs
+
+{% if top_programs or diverse_programs -%}
+These are other strong or deliberately different programs from the search. Each one has
+been fetched into your local git repository as a branch (shown with each entry below), so
+you can inspect it directly — `git show <branch>:<path>` to read one of its files, or
+`git diff HEAD <branch>` to see exactly how it differs from your current program. Use them
+for inspiration: do not copy them wholesale, and keep to your assigned focus.
+
+{% if top_programs -%}
+### High performers
+{% for p in top_programs %}
+- Program {{p.id}}, score {{p.metrics.score}} — {{p.metadata.get("summary", "no summary available")}}
+{%- if p.ref %}
+  Branch `darwin/related/top/{{p.id}}` — run `git diff HEAD darwin/related/top/{{p.id}}` to compare.
+{%- endif %}
+  Metrics:{% for key, val in p.metrics.to_dict() | items | sort %} {{key}}={{val}}{% endfor %}
+{%- endfor %}
+{%- endif %}
+{% if diverse_programs -%}
+### Diverse approaches
+{% for p in diverse_programs %}
+- Program {{p.id}}, score {{p.metrics.score}} — {{p.metadata.get("summary", "no summary available")}}
+{%- if p.ref %}
+  Branch `darwin/related/diverse/{{p.id}}` — run `git diff HEAD darwin/related/diverse/{{p.id}}` to compare.
+{%- endif %}
+  Metrics:{% for key, val in p.metrics.to_dict() | items | sort %} {{key}}={{val}}{% endfor %}
+{%- endfor %}
+{%- endif %}
+{%- else -%}
+No reference programs are available yet.
+{%- endif %}
+
+## Repository Conventions
+
+Before editing, look for the repository's own conventions — for example a `CLAUDE.md` at
+the repo root or near a file you touch, or a CONTRIBUTING guide — and follow them. They
+encode invariants that are not visible in a single diff, so a change that ignores them may
+be rejected or score poorly. In particular:
+
+- **Off-limits areas.** Do not edit files or directories explicitly marked off-limits.
+  When an area is only higher-bar, follow its additional ownership, review, and testing
+  requirements; if you cannot, find your improvement elsewhere and surface any genuinely
+  necessary change for a human owner.
+- **Follow existing patterns.** Match the repository's established idioms — for concurrency,
+  resource management, error handling, and logging — instead of introducing your own, and
+  keep failures diagnosable.
+- **Cover new code paths with a test** in the same change, following the repository's
+  existing test conventions.
+
+## Task
+
+Rewrite the current program to increase its FITNESS SCORE as much as possible. Do not
+limit yourself to small refinements: if the score has plateaued or the current
+approach looks fundamentally limited, replace it with a substantially different
+algorithm or strategy. The biggest gains usually come from bold rewrites, not cautious
+edits. Apply your changes to the files in your working directory.
+
+Stay within the evaluator's time and resource limits: a program that does not finish
+in time scores zero and wastes an iteration, so favour changes that are both effective
+and efficient. When you try a more ambitious approach, make sure it still completes
+well within the time budget — a fast, reliable improvement beats an ambitious one that
+fails to run.
+
+Preserve the program's external contract: the same inputs and outputs the evaluator
+expects must continue to work.
+{% if feature_dimensions -%}
+The search rewards diversity across these dimensions: {{feature_dimensions | sort | join(", ")}}. A distinct solution with comparable fitness is still valuable.
+{%- endif %}

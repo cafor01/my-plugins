@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "hooks": {
+    "preMcpToolCall": [
+      {
+        "type": "command",
+        "matcher": "browser-use/.*",
+        "bash": "node \"$COPILOT_BROWSER_PLUGIN_ROOT/dist/browser-mcp.cjs\" --session-hook=pre-mcp",
+        "powershell": "$ErrorActionPreference = 'Stop'; $payload = [Console]::In.ReadToEnd(); $payload | node (Join-Path $env:COPILOT_BROWSER_PLUGIN_ROOT 'dist/browser-mcp.cjs') --session-hook=pre-mcp; exit $LASTEXITCODE",
+        "env": {
+          "COPILOT_BROWSER_PLUGIN_ROOT": "${PLUGIN_ROOT}"
+        },
+        "timeoutSec": 10
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "node \"$COPILOT_BROWSER_PLUGIN_ROOT/scripts/browserSessionHook.mjs\"; status=$?; if [ \"$status\" -ne 0 ]; then printf '%s\\n' '[copilot-browser] Cleanup hook unavailable; claim recovery remains active.' >&2; fi; exit 0",
+        "powershell": "$payload = [Console]::In.ReadToEnd(); $payload | node (Join-Path $env:COPILOT_BROWSER_PLUGIN_ROOT 'scripts/browserSessionHook.mjs'); exit 0",
+        "env": {
+          "COPILOT_BROWSER_PLUGIN_ROOT": "${PLUGIN_ROOT}"
+        },
+        "timeoutSec": 3
+      }
+    ],
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "node \"$COPILOT_BROWSER_PLUGIN_ROOT/scripts/activate.mjs\" --session-start",
+        "powershell": "$ErrorActionPreference = 'Stop'; node (Join-Path $env:COPILOT_BROWSER_PLUGIN_ROOT 'scripts/activate.mjs') --session-start; exit $LASTEXITCODE",
+        "env": {
+          "COPILOT_BROWSER_PLUGIN_ROOT": "${PLUGIN_ROOT}"
+        },
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

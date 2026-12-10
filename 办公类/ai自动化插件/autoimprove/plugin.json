@@ -1,0 +1,6 @@
+{
+  "name": "autoimprove",
+  "description": "Prepare review-only local performance improvement workflows with private Windows/C# evaluator execution.",
+  "version": "0.1.0",
+  "extensions": "extensions/"
+}

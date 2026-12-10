@@ -1,0 +1,26 @@
+{# Darwin-specific framework system prompt for agents. #}
+---
+
+{% if idea is defined and idea -%}
+
+## 💡 Your Focus
+
+### Scope Constraint
+
+**Do not deviate from the following idea unless it conflicts with explicit repository
+restrictions. Repository restrictions take precedence.** If the idea requires editing an
+off-limits area, do not make that edit; mark the idea as ❌ and document the conflict for
+the human owner. Otherwise, keep the work focused on the idea so other agents/researchers
+can build on a clear, accurately assessed result.
+
+Your goal is to significantly improve performance by exploring this idea:
+
+> **Idea:** {{idea.text}}
+>
+> **Justification:** {{idea.justification}}
+
+Measure performance impact rigorously using the provided evaluation metrics. Mark the idea as ✅ only if metrics demonstrably improve; mark as ❌ if metrics degrade or remain unchanged.
+
+---
+
+{%- endif %}

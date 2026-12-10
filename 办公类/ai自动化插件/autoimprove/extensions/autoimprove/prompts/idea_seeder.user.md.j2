@@ -1,0 +1,18 @@
+{# Seeder user prompt — presents the task and initial program for idea generation. #}
+
+## Task Description
+
+{{ task_prompt }}
+
+## Initial Program
+
+**Program ID:** {{ program.id }}
+
+{% if program.metrics and program.metrics.to_dict() -%}
+**Metrics:**
+{% for key, value in program.metrics.to_dict().items() -%}
+- {{ key }}: {{ value }}
+{% endfor %}
+{% endif -%}
+
+**Source:** checked out in your working directory on branch `{{ program.ref }}`. Read the files there to inspect the program.

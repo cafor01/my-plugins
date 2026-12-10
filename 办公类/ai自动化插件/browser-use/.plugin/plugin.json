@@ -1,0 +1,11 @@
+{
+  "name": "browser-use",
+  "description": "Browser Use is currently in preview.",
+  "version": "0.2.1",
+  "author": {
+    "name": "GitHub"
+  },
+  "mcpServers": ".mcp.json",
+  "skills": "skills",
+  "postInstallMessage": "Load the matching GitHub Copilot extension, then start a new session. If the extension is not installed or enabled, use `/browser-use:doctor` for channel-appropriate installation guidance. Browser registration activates automatically at session start, and Browser guidance loads automatically when needed. Use `/browser-use:activate` to select or repair the shared Browser Host, `/browser-use:doctor` for diagnostics, and `/browser-use:deactivate` only to remove shared Browser Host setup for this channel."
+}

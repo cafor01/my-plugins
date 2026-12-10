@@ -1,0 +1,48 @@
+{# Matcher user prompt — presents programs and ideas for applicability evaluation. #}
+
+## Instructions
+
+Look at the programs and ideas provided below.
+For each idea, evaluate how applicable it is to improving each program.
+
+Only include pairings scoring above 0.1.
+
+## Programs to Evaluate
+
+{% for program in programs -%}
+### Program {{ program.id }}
+
+**Branch:** `{{ program.ref }}`
+
+**Program Summary:**
+
+{{ program.metadata.get("summary", "No summary available.") }}
+
+{% if program.metrics %}
+**Metrics:**
+{% for metric in program.metrics -%}
+- {{ metric.name }}: {{ metric.value }}
+{% endfor %}
+{% endif %}
+{% endfor -%}
+
+{% if not programs -%}
+No programs available.
+{% endif %}
+
+## Ideas to Match
+
+{% for idea in ideas -%}
+### Idea {{ idea.id }}
+
+> {{ idea.text }}
+
+**General applicability:** {{ idea.weight }}
+{% if idea.justification %}
+**Justification:** {{ idea.justification }}
+{% endif %}
+{% endfor -%}
+
+{% if not ideas -%}
+No ideas available.
+{% endif %}

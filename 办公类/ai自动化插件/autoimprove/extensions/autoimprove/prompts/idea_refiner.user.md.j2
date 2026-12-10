@@ -1,0 +1,33 @@
+{# Idea refiner user prompt — presents ideas and general ideas for analysis. #}
+
+## New Ideas to Analyze
+
+{% for idea in ideas -%}
+### Idea {{ idea.id }} (weight: {{ idea.weight }})
+
+{{ idea.text }}
+{% if idea.justification %}
+**Justification:** {{ idea.justification }}
+{% endif %}
+{% endfor -%}
+
+{% if not ideas -%}
+No new ideas available.
+{% endif %}
+
+## Existing General Ideas
+
+{% for idea in general_ideas -%}
+### Idea {{ idea.id }}
+
+> {{ idea.text }}
+
+**General applicability:** {{ idea.weight }}
+{% if idea.justification %}
+**Justification:** {{ idea.justification }}
+{% endif %}
+{% endfor -%}
+
+{% if not general_ideas -%}
+No existing general ideas available.
+{% endif %}
